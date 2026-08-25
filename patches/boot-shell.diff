@@ -1,10 +1,11 @@
 Paint a static boot shell before the workbench bundle loads
 
 Paint the same letterpress watermark the workbench itself shows (matched
-to the light/dark scheme) from static HTML while the multi-megabyte
-workbench bundle downloads and boots, so users see the app respond
-immediately instead of a blank page.  The shell is removed as soon as
-the workbench attaches to the DOM.
+to the light/dark scheme, inlined as a data URI so it costs no extra
+round trip) from static HTML while the multi-megabyte workbench bundle
+downloads and boots, so users see the app respond immediately instead
+of a blank page.  The shell is removed as soon as the workbench
+attaches to the DOM.
 
 Index: code-server/lib/vscode/src/vs/code/browser/workbench/workbench.html
 ===================================================================
@@ -19,14 +20,14 @@ Index: code-server/lib/vscode/src/vs/code/browser/workbench/workbench.html
 +				position: absolute;
 +				inset: 0;
 +				background-color: #FFFFFF;
-+				background-image: url('{{WORKBENCH_WEB_BASE_URL}}/out/media/letterpress-light.svg');
++				background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjYwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDI2MCAyNjAiIG9wYWNpdHk9IjAuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIyMCAxNkg0MEMxNy45MDkgMTYgMCAzMy45MDkgMCA1NlYyMDRDMCAyMjYuMDkxIDE3LjkwOSAyNDQgNDAgMjQ0SDIyMEMyNDIuMDkxIDI0NCAyNjAgMjI2LjA5MSAyNjAgMjA0VjU2QzI2MCAzMy45MDkgMjQyLjA5MSAxNiAyMjAgMTZaTTEyIDIwNFY1NkMxMiA0MC41NjEgMjQuNTYxIDI4IDQwIDI4SDc1VjIzMkg0MEMyNC41NjEgMjMyIDEyIDIxOS40MzkgMTIgMjA0Wk0yNDggMjA0QzI0OCAyMTkuNDM5IDIzNS40MzkgMjMyIDIyMCAyMzJIODdWMjhIMjIwQzIzNS40MzkgMjggMjQ4IDQwLjU2MSAyNDggNTZWMjA0Wk0xMTIgNThDMTEyIDU0LjY4NiAxMTQuNjg2IDUyIDExOCA1MkgxODdDMTkwLjMxNCA1MiAxOTMgNTQuNjg2IDE5MyA1OEMxOTMgNjEuMzE0IDE5MC4zMTQgNjQgMTg3IDY0SDExOEMxMTQuNjg2IDY0IDExMiA2MS4zMTQgMTEyIDU4Wk0xOTMgMjAyQzE5MyAyMDUuMzE0IDE5MC4zMTQgMjA4IDE4NyAyMDhIMTE4QzExNC42ODYgMjA4IDExMiAyMDUuMzE0IDExMiAyMDJDMTEyIDE5OC42ODYgMTE0LjY4NiAxOTYgMTE4IDE5NkgxODdDMTkwLjMxNCAxOTYgMTkzIDE5OC42ODYgMTkzIDIwMlpNMjIyIDk0QzIyMiA5Ny4zMTQgMjE5LjMxNCAxMDAgMjE2IDEwMEgxNDdDMTQzLjY4NiAxMDAgMTQxIDk3LjMxNCAxNDEgOTRDMTQxIDkwLjY4NiAxNDMuNjg2IDg4IDE0NyA4OEgyMTZDMjE5LjMxNCA4OCAyMjIgOTAuNjg2IDIyMiA5NFpNMjIyIDEzMEMyMjIgMTMzLjMxNCAyMTkuMzE0IDEzNiAyMTYgMTM2SDE0N0MxNDMuNjg2IDEzNiAxNDEgMTMzLjMxNCAxNDEgMTMwQzE0MSAxMjYuNjg2IDE0My42ODYgMTI0IDE0NyAxMjRIMjE2QzIxOS4zMTQgMTI0IDIyMiAxMjYuNjg2IDIyMiAxMzBaTTIyMiAxNjZDMjIyIDE2OS4zMTQgMjE5LjMxNCAxNzIgMjE2IDE3MkgxNDdDMTQzLjY4NiAxNzIgMTQxIDE2OS4zMTQgMTQxIDE2NkMxNDEgMTYyLjY4NiAxNDMuNjg2IDE2MCAxNDcgMTYwSDIxNkMyMTkuMzE0IDE2MCAyMjIgMTYyLjY4NiAyMjIgMTY2WiIvPgo8L3N2Zz4K');
 +				background-position: center;
 +				background-repeat: no-repeat;
 +			}
 +			@media (prefers-color-scheme: dark) {
 +				#code-server-boot-shell {
 +					background-color: #1F1F1F;
-+					background-image: url('{{WORKBENCH_WEB_BASE_URL}}/out/media/letterpress-dark.svg');
++					background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjYwIiBoZWlnaHQ9IjI2MCIgdmlld0JveD0iMCAwIDI2MCAyNjAiIG9wYWNpdHk9IjAuMyIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIyMCAxNkg0MEMxNy45MDkgMTYgMCAzMy45MDkgMCA1NlYyMDRDMCAyMjYuMDkxIDE3LjkwOSAyNDQgNDAgMjQ0SDIyMEMyNDIuMDkxIDI0NCAyNjAgMjI2LjA5MSAyNjAgMjA0VjU2QzI2MCAzMy45MDkgMjQyLjA5MSAxNiAyMjAgMTZaTTEyIDIwNFY1NkMxMiA0MC41NjEgMjQuNTYxIDI4IDQwIDI4SDc1VjIzMkg0MEMyNC41NjEgMjMyIDEyIDIxOS40MzkgMTIgMjA0Wk0yNDggMjA0QzI0OCAyMTkuNDM5IDIzNS40MzkgMjMyIDIyMCAyMzJIODdWMjhIMjIwQzIzNS40MzkgMjggMjQ4IDQwLjU2MSAyNDggNTZWMjA0Wk0xMTIgNThDMTEyIDU0LjY4NiAxMTQuNjg2IDUyIDExOCA1MkgxODdDMTkwLjMxNCA1MiAxOTMgNTQuNjg2IDE5MyA1OEMxOTMgNjEuMzE0IDE5MC4zMTQgNjQgMTg3IDY0SDExOEMxMTQuNjg2IDY0IDExMiA2MS4zMTQgMTEyIDU4Wk0xOTMgMjAyQzE5MyAyMDUuMzE0IDE5MC4zMTQgMjA4IDE4NyAyMDhIMTE4QzExNC42ODYgMjA4IDExMiAyMDUuMzE0IDExMiAyMDJDMTEyIDE5OC42ODYgMTE0LjY4NiAxOTYgMTE4IDE5NkgxODdDMTkwLjMxNCAxOTYgMTkzIDE5OC42ODYgMTkzIDIwMlpNMjIyIDk0QzIyMiA5Ny4zMTQgMjE5LjMxNCAxMDAgMjE2IDEwMEgxNDdDMTQzLjY4NiAxMDAgMTQxIDk3LjMxNCAxNDEgOTRDMTQxIDkwLjY4NiAxNDMuNjg2IDg4IDE0NyA4OEgyMTZDMjE5LjMxNCA4OCAyMjIgOTAuNjg2IDIyMiA5NFpNMjIyIDEzMEMyMjIgMTMzLjMxNCAyMTkuMzE0IDEzNiAyMTYgMTM2SDE0N0MxNDMuNjg2IDEzNiAxNDEgMTMzLjMxNCAxNDEgMTMwQzE0MSAxMjYuNjg2IDE0My42ODYgMTI0IDE0NyAxMjRIMjE2QzIxOS4zMTQgMTI0IDIyMiAxMjYuNjg2IDIyMiAxMzBaTTIyMiAxNjZDMjIyIDE2OS4zMTQgMjE5LjMxNCAxNzIgMjE2IDE3MkgxNDdDMTQzLjY4NiAxNzIgMTQxIDE2OS4zMTQgMTQxIDE2NkMxNDEgMTYyLjY4NiAxNDMuNjg2IDE2MCAxNDcgMTYwSDIxNkMyMTkuMzE0IDE2MCAyMjIgMTYyLjY4NiAyMjIgMTY2WiIvPgo8L3N2Zz4K');
 +				}
 +			}
 +		</style>
