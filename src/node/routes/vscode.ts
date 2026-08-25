@@ -1,7 +1,7 @@
 import { logger } from "@coder/logger"
 import * as crypto from "crypto"
 import * as express from "express"
-import { promises as fs } from "fs"
+import { createReadStream, promises as fs } from "fs"
 import * as http from "http"
 import * as net from "net"
 import * as os from "os"
@@ -11,7 +11,7 @@ import { CodeArgs, toCodeArgs } from "../cli"
 import { isDevMode, vsRootPath } from "../constants"
 import { authenticated, ensureAuthenticated, ensureOrigin, redirect, replaceTemplates, self } from "../http"
 import { SocketProxyProvider } from "../socket"
-import { isFile } from "../util"
+import { getMediaMime, isFile } from "../util"
 import { type WebsocketRequest, Router as WsRouter } from "../wsRouter"
 
 export const router = express.Router()
@@ -235,6 +235,57 @@ router.post("/mint-key", ensureAuthenticated, async (req, res) => {
   }
   const key = await mintKeyPromise
   res.end(key)
+})
+
+// Matches VS Code's immutable static assets (the URL is prefixed with the
+// build's quality and commit, so content changes always change the URL).
+const STATIC_ASSET_ROUTE = /^\/[a-z]+-[0-9a-f]{40}\/static\/(.+)$/
+
+// Compressed variants generated at build time, in order of preference.
+const PRECOMPRESSED_VARIANTS = [
+  { extension: ".br", encoding: "br" },
+  { extension: ".gz", encoding: "gzip" },
+]
+
+/**
+ * Serve a precompressed sibling (asset.br or asset.gz) of a static asset when
+ * one exists on disk and the client accepts that encoding.  Compressing at
+ * build time allows a much higher compression level than compressing on the
+ * fly, and these assets dominate first-load transfer size.  Fall through to
+ * VS Code's own static handler when no sibling matches.
+ */
+router.get(STATIC_ASSET_ROUTE, ensureAuthenticated, async (req, res, next) => {
+  try {
+    const relativePath = path.normalize(req.params[0])
+    if (relativePath.startsWith("..")) {
+      return next()
+    }
+    const acceptEncoding = String(req.headers["accept-encoding"] || "")
+    const assetPath = path.join(vsRootPath, relativePath)
+    for (const { extension, encoding } of PRECOMPRESSED_VARIANTS) {
+      if (!new RegExp(`\\b${encoding}\\b`).test(acceptEncoding)) {
+        continue
+      }
+      try {
+        const stat = await fs.stat(assetPath + extension)
+        res.set({
+          "Content-Type": getMediaMime(assetPath),
+          "Content-Encoding": encoding,
+          Vary: "Accept-Encoding",
+          "Cache-Control": "public, max-age=31536000",
+          "Content-Length": String(stat.size),
+        })
+        return createReadStream(assetPath + extension).pipe(res)
+      } catch (error: any) {
+        if (error.code !== "ENOENT") {
+          throw error
+        }
+      }
+    }
+  } catch (error) {
+    logError(logger, "precompressed asset", error)
+  }
+  return next()
 })
 
 router.all(/.*/, ensureAuthenticated, ensureVSCodeLoaded, async (req, res) => {

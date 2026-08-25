@@ -140,6 +140,10 @@ bundle_vscode() {
   rsync "$VSCODE_SRC_PATH/extensions/package.json" "$VSCODE_OUT_PATH/extensions/package.json"
   cp "$VSCODE_SRC_PATH/extensions/npm-shrinkwrap.json" "$VSCODE_OUT_PATH/extensions/npm-shrinkwrap.json"
   rsync "$VSCODE_SRC_PATH/extensions/postinstall.mjs" "$VSCODE_OUT_PATH/extensions/postinstall.mjs"
+
+  # Precompress the browser-served static assets so the server can send
+  # maximum-compression variants instead of compressing on the fly.
+  node ./ci/build/precompress-assets.js "$VSCODE_OUT_PATH/out/vs" "$VSCODE_OUT_PATH/out/media" "$VSCODE_OUT_PATH/out/nls.messages.js"
 }
 
 create_shrinkwraps() {
