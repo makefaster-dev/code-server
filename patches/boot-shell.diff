@@ -1,0 +1,49 @@
+Paint a static boot shell before the workbench bundle loads
+
+Paint the same letterpress watermark the workbench itself shows (matched
+to the light/dark scheme) from static HTML while the multi-megabyte
+workbench bundle downloads and boots, so users see the app respond
+immediately instead of a blank page.  The shell is removed as soon as
+the workbench attaches to the DOM.
+
+Index: code-server/lib/vscode/src/vs/code/browser/workbench/workbench.html
+===================================================================
+--- code-server.orig/lib/vscode/src/vs/code/browser/workbench/workbench.html
++++ code-server/lib/vscode/src/vs/code/browser/workbench/workbench.html
+@@ -32,6 +32,36 @@
+ 	</head>
+ 
+ 	<body aria-label="">
++		<style>
++			#code-server-boot-shell {
++				position: absolute;
++				inset: 0;
++				background-color: #FFFFFF;
++				background-image: url('{{WORKBENCH_WEB_BASE_URL}}/out/media/letterpress-light.svg');
++				background-position: center;
++				background-repeat: no-repeat;
++			}
++			@media (prefers-color-scheme: dark) {
++				#code-server-boot-shell {
++					background-color: #1F1F1F;
++					background-image: url('{{WORKBENCH_WEB_BASE_URL}}/out/media/letterpress-dark.svg');
++				}
++			}
++		</style>
++		<div id="code-server-boot-shell" aria-hidden="true"></div>
++		<script>
++			// Remove the boot shell once the workbench has attached.
++			(function () {
++				const shell = document.getElementById('code-server-boot-shell');
++				const observer = new MutationObserver(function () {
++					if (document.querySelector('.monaco-workbench')) {
++						observer.disconnect();
++						shell.remove();
++					}
++				});
++				observer.observe(document.body, { childList: true });
++			})();
++		</script>
+ 	</body>
+ 
+ 	<!-- Startup (do not modify order of script tags!) -->
